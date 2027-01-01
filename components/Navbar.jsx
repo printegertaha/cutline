@@ -1,0 +1,175 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Bookmark, Globe, Menu, Search, X } from "lucide-react";
+import CutlineLogo from "./CutlineLogo";
+import { useCutline } from "./CutlineProvider";
+
+export default function Navbar() {
+  const pathname = usePathname();
+  const { dict, lang, toggleLang, setSearchOpen, watchlist, hydrated } = useCutline();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const navLinks = [
+    { href: "/", label: dict.nav.home, match: (p) => p === "/" },
+    { href: "/browse", label: dict.nav.browse, match: (p) => p === "/browse" },
+    { href: "/browse?type=movie", label: dict.nav.movies, match: () => false },
+    { href: "/browse?type=tv", label: dict.nav.tv, match: () => false },
+    { href: "/watchlist", label: dict.nav.watchlist, match: (p) => p === "/watchlist", badge: hydrated ? watchlist.length : 0 },
+  ];
+
+  return (
+    <>
+      <header
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "bg-[#090514]/82 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+            : "bg-gradient-to-b from-[#07050e]/92 via-[#07050e]/55 to-transparent border-b border-transparent"
+        }`}
+      >
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-[70px] flex items-center justify-between gap-4">
+          {/* Logo + Primary Links */}
+          <div className="flex items-center gap-6 lg:gap-9 min-w-0">
+            <Link
+              href="/"
+              className="shrink-0 rounded-lg focus-visible:outline-[#ff2474] transition-transform hover:scale-[1.03]"
+              aria-label="Cutline Home"
+            >
+              <CutlineLogo />
+            </Link>
+
+            <nav className="hidden md:flex items-center gap-1 lg:gap-2" aria-label="Main navigation">
+              {navLinks.map((item) => {
+                const active = item.match(pathname);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`relative px-3.5 py-2 rounded-full text-sm font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                      active
+                        ? "text-white bg-white/10"
+                        : "text-[#c4bcd8] hover:text-white hover:bg-white/[0.06]"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {item.badge > 0 && (
+                      <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-r from-[#ff2474] to-[#7c3aed] text-[11px] font-bold text-white flex items-center justify-center leading-none">
+                        {item.badge}
+                      </span>
+                    )}
+                    {active && (
+                      <span className="absolute bottom-0 inset-x-4 h-[2px] rounded-full bg-gradient-to-r from-[#ff2474] to-[#7c3aed]" />
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Search Trigger (Cmd/Ctrl+K) */}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="h-10 px-3 sm:px-4 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.1] hover:border-[#ff2474]/50 text-[#d8d2e8] hover:text-white flex items-center gap-2.5 transition-all cursor-pointer group"
+              aria-label={dict.nav.search}
+            >
+              <Search className="w-4 h-4 text-[#ff2474] transition-transform group-hover:scale-110" />
+              <span className="hidden lg:inline text-sm font-medium text-[#b5add0] group-hover:text-white">
+                {dict.search.shortcutHint}
+              </span>
+              <kbd className="hidden xl:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono text-[#a49cb9] bg-black/35 rounded border border-white/10">
+                ⌘K
+              </kbd>
+            </button>
+
+            {/* Watchlist Quick Icon (Mobile) */}
+            <Link
+              href="/watchlist"
+              className="relative md:hidden h-10 w-10 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.1] flex items-center justify-center text-white transition-colors"
+              aria-label={dict.nav.watchlist}
+            >
+              <Bookmark className="w-4 h-4" />
+              {hydrated && watchlist.length > 0 && (
+                <span className="absolute -top-1 -end-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#ff2474] text-[10px] font-bold flex items-center justify-center">
+                  {watchlist.length}
+                </span>
+              )}
+            </Link>
+
+            {/* Language Toggle AR / EN */}
+            <button
+              type="button"
+              onClick={toggleLang}
+              className="h-10 px-3 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.1] hover:border-white/25 text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 transition-all cursor-pointer"
+              title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
+            >
+              <Globe className="w-4 h-4 text-[#a78bfa]" />
+              <span>{lang === "ar" ? "EN" : "عربي"}</span>
+            </button>
+
+            {/* Mobile Menu Button */}
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="md:hidden h-10 w-10 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.1] flex items-center justify-center text-white transition-colors cursor-pointer"
+              aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 md:hidden bg-[#06030c]/85 backdrop-blur-xl pt-24 px-6 animate-fade-up"
+          onClick={() => setMobileOpen(false)}
+        >
+          <nav
+            className="flex flex-col gap-2 max-w-sm mx-auto"
+            onClick={(e) => e.stopPropagation()}
+            aria-label="Mobile navigation"
+          >
+            {navLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-between px-5 py-3.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.07] text-lg font-semibold text-white transition-colors"
+              >
+                <span>{item.label}</span>
+                {item.badge > 0 && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#ff2474] text-xs font-bold">
+                    {item.badge}
+                  </span>
+                )}
+              </Link>
+            ))}
+            <Link
+              href="/search"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center justify-between px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#e80054]/20 to-[#7c3aed]/20 border border-[#ff2474]/30 text-lg font-semibold text-white"
+            >
+              <span>{dict.nav.search}</span>
+              <Search className="w-5 h-5 text-[#ff2474]" />
+            </Link>
+          </nav>
+        </div>
+      )}
+    </>
+  );
+}

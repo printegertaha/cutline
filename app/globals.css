@@ -1,26 +1,414 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: #07050e;
+  --color-bg-deep: #0b0618;
+  --color-surface: #120d22;
+  --color-surface-2: #19122e;
+  --color-surface-3: #22193d;
+  --color-accent: #e80054;
+  --color-accent-bright: #ff2474;
+  --color-accent-violet: #7c3aed;
+  --color-gold: #f5c451;
+  --color-ink: #f7f5fc;
+  --color-muted: #a49cb9;
+  --color-subtle: #6e6587;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --font-sans: var(--font-cairo), var(--font-outfit), system-ui, sans-serif;
+  --font-display: var(--font-outfit), var(--font-cairo), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: dark;
+  --osn-bg: #07050e;
+  --osn-indigo: #0f0722;
+  --osn-magenta: #e80054;
+  --osn-magenta-glow: rgba(232, 0, 84, 0.35);
+  --osn-violet: #7c3aed;
+  --osn-violet-glow: rgba(124, 58, 237, 0.25);
+  --osn-gold: #f5c451;
+}
+
+html {
+  background-color: var(--osn-bg);
+  color: #f7f5fc;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+  background-color: #07050e;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124, 58, 237, 0.16), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(232, 0, 84, 0.1), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 10% 70%, rgba(56, 20, 110, 0.14), transparent 60%);
+  background-attachment: fixed;
+  color: #f7f5fc;
+  overflow-x: clip;
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #07050e;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(164, 156, 185, 0.24);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 0, 84, 0.65);
+}
+
+/* Hide scrollbar for clean carousels */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Horizontal carousel scroll edge fades using progressive enhancement */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll()) {
+  .rail-fade {
+    --fade-size: 2.5rem;
+    --fade-dir: right;
+    --fade-start-pos: 0;
+    --fade-end-pos: 100%;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation: cutline-reveal-start linear both, cutline-hide-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+  .rail-fade:dir(rtl) {
+    --fade-dir: left;
+    --fade-start-pos: 100%;
+    --fade-end-pos: 0;
+  }
+}
+
+@keyframes cutline-reveal-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+@keyframes cutline-hide-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+/* Skeleton Shimmer */
+@keyframes cutline-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(25, 18, 46, 0.85) 25%,
+    rgba(52, 38, 88, 0.55) 50%,
+    rgba(25, 18, 46, 0.85) 75%
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: cutline-shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+/* Top 10 Outlined Number Stroke */
+.top10-number {
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  -webkit-text-stroke: 2.5px rgba(247, 245, 252, 0.35);
+  color: rgba(11, 7, 20, 0.9);
+  paint-order: stroke fill;
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  transition: -webkit-text-stroke-color 0.35s ease, filter 0.35s ease;
+}
+
+.group\/top:hover .top10-number {
+  -webkit-text-stroke-color: #ff2474;
+  filter: drop-shadow(0 0 18px rgba(232, 0, 84, 0.5));
+}
+
+/* Subtle OSN+ Glass Card */
+.glass-panel {
+  background: rgba(16, 11, 30, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Native Dialog Top-Layer Smooth Transitions (modern-web-guidance) */
+dialog.cutline-dialog {
+  opacity: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(960px, 94vw);
+  max-height: 92vh;
+  margin: auto;
+  overflow: visible;
+  color: #f7f5fc;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.cutline-dialog {
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+dialog.cutline-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.cutline-dialog[open]:where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(18px) scale(0.95);
+    }
+  }
+}
+
+dialog.cutline-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.cutline-dialog::backdrop {
+  background-color: rgba(4, 2, 10, 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.cutline-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(4, 2, 10, 0.82);
+  backdrop-filter: blur(12px);
+  @starting-style {
+    background-color: rgba(4, 2, 10, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.cutline-dialog,
+  dialog.cutline-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+/* Intro Splash Keyframes */
+@keyframes cutline-blade {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  28% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes cutline-word-top {
+  0% {
+    transform: translateY(-22px);
+    opacity: 0;
+    letter-spacing: 0.55em;
+  }
+  45% {
+    transform: translateY(0);
+    opacity: 1;
+    letter-spacing: 0.28em;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+    letter-spacing: 0.22em;
+  }
+}
+
+@keyframes cutline-tagline {
+  0%, 32% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  65%, 100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cutline-glow-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1.05);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes cutline-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cutline-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: cutline-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Custom Text Selection & Brand Accent */
+::selection {
+  background: rgba(232, 0, 84, 0.45);
+  color: #ffffff;
+}
+
+input,
+button,
+select,
+textarea {
+  accent-color: #e80054;
+}
+
+/* Remove browser default search input clear/decoration buttons */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+/* Custom Range Slider (WebKit + Firefox) */
+input[type="range"].cutline-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].cutline-range::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+input[type="range"].cutline-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6.5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff2474, #7c3aed);
+  box-shadow: 0 0 0 3px rgba(232, 0, 84, 0.25);
+  transition: transform 0.15s ease;
+}
+input[type="range"].cutline-range::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+input[type="range"].cutline-range::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+input[type="range"].cutline-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff2474, #7c3aed);
+  box-shadow: 0 0 0 3px rgba(232, 0, 84, 0.25);
+  transition: transform 0.15s ease;
+}
+input[type="range"].cutline-range::-moz-range-thumb:hover {
+  transform: scale(1.18);
+}
+
+/* Focus outline polish */
+:focus-visible {
+  outline: 2px solid #ff2474;
+  outline-offset: 2px;
+}
+
+/* Subtle film grain overlay */
+.grain-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Hero progress bar */
+.hero-progress-bar {
+  transform-origin: left center;
+}
+[dir="rtl"] .hero-progress-bar {
+  transform-origin: right center;
 }
