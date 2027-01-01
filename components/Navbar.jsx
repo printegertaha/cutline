@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bookmark, Globe, Menu, Search, X } from "lucide-react";
 import CutlineLogo from "./CutlineLogo";
@@ -9,6 +9,7 @@ import { useCutline } from "./CutlineProvider";
 
 export default function Navbar() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { dict, lang, toggleLang, setSearchOpen, watchlist, hydrated } = useCutline();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -20,12 +21,17 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const currentType = pathname === "/browse" ? searchParams.get("type") : null;
+  const isMoviesActive = pathname === "/browse" && currentType === "movie";
+  const isTvActive = pathname === "/browse" && currentType === "tv";
+  const isBrowseActive = pathname === "/browse" && !isMoviesActive && !isTvActive;
+
   const navLinks = [
-    { href: "/", label: dict.nav.home, match: (p) => p === "/" },
-    { href: "/browse", label: dict.nav.browse, match: (p) => p === "/browse" },
-    { href: "/browse?type=movie", label: dict.nav.movies, match: () => false },
-    { href: "/browse?type=tv", label: dict.nav.tv, match: () => false },
-    { href: "/watchlist", label: dict.nav.watchlist, match: (p) => p === "/watchlist", badge: hydrated ? watchlist.length : 0 },
+    { href: "/", label: dict.nav.home, match: () => pathname === "/" },
+    { href: "/browse", label: dict.nav.browse, match: () => isBrowseActive },
+    { href: "/browse?type=movie", label: dict.nav.movies, match: () => isMoviesActive },
+    { href: "/browse?type=tv", label: dict.nav.tv, match: () => isTvActive },
+    { href: "/watchlist", label: dict.nav.watchlist, match: () => pathname === "/watchlist", badge: hydrated ? watchlist.length : 0 },
   ];
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Grid2X2,
@@ -52,7 +52,49 @@ export default function BrowseClient() {
   });
   const [loadingMore, setLoadingMore] = useState(false);
   const [compact, setCompact] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const filterPanelRef = useRef(null);
+  const filterButtonRef = useRef(null);
+  const isHoveringPanelRef = useRef(false);
+
+  // Auto-close filter panel when clicking outside or scrolling down into results
+  // Never close while hovering or actively selecting inside the panel.
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const openScrollY = window.scrollY;
+
+    const onPointerDown = (e) => {
+      if (
+        filterPanelRef.current?.contains(e.target) ||
+        filterButtonRef.current?.contains(e.target)
+      ) {
+        return;
+      }
+      setFiltersOpen(false);
+    };
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setFiltersOpen(false);
+    };
+
+    const onScroll = () => {
+      if (isHoveringPanelRef.current) return;
+      if (filterPanelRef.current?.contains(document.activeElement)) return;
+      if (window.scrollY - openScrollY > 180) {
+        setFiltersOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [filtersOpen]);
 
   const filterKey = `${type}|${genreParam}|${year}|${minRating}|${origLang}|${sortBy}|${lang}`;
   const loading = catalog.key !== filterKey;
@@ -225,9 +267,13 @@ export default function BrowseClient() {
 
         <div className="flex items-center gap-2.5 self-start md:self-auto">
           <button
+            ref={filterButtonRef}
             type="button"
+            aria-expanded={filtersOpen}
             onClick={() => setFiltersOpen((v) => !v)}
-            className="h-10 px-4 rounded-full glass-panel hover:border-[#ff2474]/50 text-sm font-bold text-white inline-flex items-center gap-2 cursor-pointer transition-colors"
+            className={`h-10 px-4 rounded-full glass-panel text-sm font-bold text-white inline-flex items-center gap-2 cursor-pointer transition-colors ${
+              filtersOpen ? "border-[#ff2474] bg-[#e80054]/15" : "hover:border-[#ff2474]/50"
+            }`}
           >
             <SlidersHorizontal className="w-4 h-4 text-[#ff2474]" />
             <span>{dict.browse.filters}</span>
@@ -268,7 +314,16 @@ export default function BrowseClient() {
 
       {/* Filter Panel */}
       {filtersOpen && (
-        <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-6 animate-fade-up">
+        <section
+          ref={filterPanelRef}
+          onPointerEnter={() => {
+            isHoveringPanelRef.current = true;
+          }}
+          onPointerLeave={() => {
+            isHoveringPanelRef.current = false;
+          }}
+          className="glass-panel rounded-3xl p-5 sm:p-6 space-y-6 animate-fade-up"
+        >
           {/* Top Row: Type Toggle + Sort + Year + Language */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Media Type */}
