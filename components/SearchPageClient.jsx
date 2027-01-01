@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Film, Search, TrendingUp, Tv, User, X } from "lucide-react";
 import { useCutline } from "./CutlineProvider";
 import MovieCard from "./MovieCard";
+import PaginationBar from "./PaginationBar";
 import { PosterGridSkeleton } from "./Skeletons";
 
 const IMG_W342 = "https://image.tmdb.org/t/p/w342";
@@ -24,20 +25,18 @@ export default function SearchPageClient() {
     setQuery(initialQ);
   }
   const [tab, setTab] = useState(searchParams.get("type") || "all");
+  const [page, setPage] = useState(Math.max(1, Number(searchParams.get("page")) || 1));
   const [searchData, setSearchData] = useState({
     key: "",
     results: [],
-    page: 1,
     totalPages: 0,
   });
   const [trending, setTrending] = useState([]);
-  const [loadingMore, setLoadingMore] = useState(false);
 
   const trimmedQuery = query.trim();
-  const activeKey = trimmedQuery ? `${trimmedQuery}|${tab}|${lang}` : "";
+  const activeKey = trimmedQuery ? `${trimmedQuery}|${tab}|${page}|${lang}` : "";
   const loading = Boolean(activeKey && searchData.key !== activeKey);
   const results = activeKey && searchData.key === activeKey ? searchData.results : [];
-  const page = activeKey && searchData.key === activeKey ? searchData.page : 1;
   const totalPages = activeKey && searchData.key === activeKey ? searchData.totalPages : 0;
 
   useEffect(() => {
@@ -60,19 +59,18 @@ export default function SearchPageClient() {
     const t = setTimeout(async () => {
       try {
         const res = await fetch(
-          `/api/search?q=${encodeURIComponent(trimmedQuery)}&type=${tab}&lang=${lang}&page=1`,
+          `/api/search?q=${encodeURIComponent(trimmedQuery)}&type=${tab}&lang=${lang}&page=${page}`,
           { signal: controller.signal }
         );
         const data = await res.json();
         setSearchData({
           key: activeKey,
           results: data?.results || [],
-          page: 1,
           totalPages: data?.total_pages || 0,
         });
       } catch (err) {
         if (err.name !== "AbortError") {
-          setSearchData({ key: activeKey, results: [], page: 1, totalPages: 0 });
+          setSearchData({ key: activeKey, results: [], totalPages: 0 });
         }
       }
     }, 260);
@@ -81,33 +79,21 @@ export default function SearchPageClient() {
       clearTimeout(t);
       controller.abort();
     };
-  }, [activeKey, trimmedQuery, tab, lang]);
+  }, [activeKey, trimmedQuery, tab, page, lang]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const trimmed = query.trim();
+    setPage(1);
     router.replace(trimmed ? `/search?q=${encodeURIComponent(trimmed)}&type=${tab}` : "/search", {
       scroll: false,
     });
   };
 
-  const loadMore = async () => {
-    if (loadingMore || page >= totalPages) return;
-    const nextPage = page + 1;
-    setLoadingMore(true);
-    try {
-      const res = await fetch(
-        `/api/search?q=${encodeURIComponent(query.trim())}&type=${tab}&lang=${lang}&page=${nextPage}`
-      );
-      const data = await res.json();
-      setSearchData((prev) => {
-        if (prev.key !== activeKey) return prev;
-        const seen = new Set(prev.results.map((x) => `${x.media_type}-${x.id}`));
-        const extra = (data?.results || []).filter((x) => !seen.has(`${x.media_type}-${x.id}`));
-        return { ...prev, results: [...prev.results, ...extra], page: nextPage };
-      });
-    } finally {
-      setLoadingMore(false);
+  const handlePageChange = (nextPage) => {
+    setPage(nextPage);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -133,7 +119,10 @@ export default function SearchPageClient() {
         <input
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setPage(1);
+          }}
           placeholder={dict.search.placeholder}
           className="w-full h-14 sm:h-16 ps-14 pe-14 rounded-full glass-panel focus:border-[#ff2474] text-base sm:text-lg text-white placeholder:text-[#7e7597] focus:outline-none shadow-[0_12px_36px_rgba(0,0,0,0.4)] transition-colors"
         />
@@ -157,7 +146,10 @@ export default function SearchPageClient() {
             <button
               key={t.id}
               type="button"
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                setTab(t.id);
+                setPage(1);
+              }}
               className={`h-10 px-5 rounded-full text-sm font-bold inline-flex items-center gap-2 border transition-all cursor-pointer ${
                 tab === t.id
                   ? "bg-gradient-to-r from-[#e80054] to-[#7c3aed] border-transparent text-white shadow-md"
@@ -238,18 +230,12 @@ export default function SearchPageClient() {
             )}
           </div>
 
-          {page < totalPages && (
-            <div className="flex justify-center pt-6">
-              <button
-                type="button"
-                onClick={loadMore}
-                disabled={loadingMore}
-                className="h-12 px-10 rounded-full bg-gradient-to-r from-[#e80054] to-[#7c3aed] text-white text-sm font-bold cursor-pointer hover:brightness-110 transition-all"
-              >
-                {loadingMore ? dict.browse.loadingMore : dict.browse.loadMore}
-              </button>
-            </div>
-          )}
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            disabled={loading}
+          />
         </>
       )}
     </div>

@@ -11,7 +11,6 @@ import {
   Pause,
   Play,
   Plus,
-  Sparkles,
   Star,
 } from "lucide-react";
 import { useCutline } from "./CutlineProvider";
@@ -104,14 +103,14 @@ export default function HeroBillboard({ items = [], genreMap = {} }) {
           key={`${active.media_type}-${active.id}`}
           className="max-w-2xl space-y-4 sm:space-y-5 animate-fade-up"
         >
-          {/* Spotlight Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/15 text-xs font-bold text-white">
-            <Sparkles className="w-3.5 h-3.5 text-[#ff2474]" />
-            <span>{dict.hero.trendingBadge}</span>
-            <span className="w-1 h-1 rounded-full bg-white/40" />
-            <span className="text-[#ff5c93]">
-              {mediaType === "tv" ? dict.card.tv : dict.card.movie}
+          {/* Minimal Editorial Index Label */}
+          <div className="flex items-center gap-3 text-xs font-bold tracking-[0.14em] uppercase text-[#e6e1f2]">
+            <span className="w-7 h-[2px] rounded-full bg-gradient-to-r from-[#ff2474] to-[#7c3aed]" />
+            <span className="font-mono text-[#ff5c93]">
+              {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
             </span>
+            <span className="text-white/35">·</span>
+            <span>{mediaType === "tv" ? dict.card.tv : dict.card.movie}</span>
           </div>
 
           {/* Transparent Title Logo or Bold Display Heading */}

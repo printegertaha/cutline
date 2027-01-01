@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import CustomSelect from "./CustomSelect";
 import MovieCard from "./MovieCard";
+import PaginationBar from "./PaginationBar";
 import { PosterGridSkeleton } from "./Skeletons";
 import { useCutline } from "./CutlineProvider";
 
@@ -31,7 +32,9 @@ export default function BrowseClient() {
   const { dict, lang } = useCutline();
 
   // URL query string is the single source of truth for filters
-  const type = searchParams.get("type") || "movie";
+  const typeParam = searchParams.get("type");
+  const type = typeParam || "movie";
+  const sectionKey = searchParams.get("section") || "";
   const genreParam = searchParams.get("genre") || "";
   const selectedGenres = useMemo(
     () => genreParam.split(",").filter(Boolean),
@@ -41,16 +44,15 @@ export default function BrowseClient() {
   const minRating = Number(searchParams.get("minRating") || 0);
   const origLang = searchParams.get("origLang") || "";
   const sortBy = searchParams.get("sortBy") || "popularity.desc";
+  const pageParam = Math.max(1, Math.min(500, Number(searchParams.get("page")) || 1));
 
   const [genresData, setGenresData] = useState({ movie: [], tv: [], map: {} });
   const [catalog, setCatalog] = useState({
     key: "",
     items: [],
-    page: 1,
     totalPages: 1,
     totalResults: 0,
   });
-  const [loadingMore, setLoadingMore] = useState(false);
   const [compact, setCompact] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -96,10 +98,10 @@ export default function BrowseClient() {
     };
   }, [filtersOpen]);
 
-  const filterKey = `${type}|${genreParam}|${year}|${minRating}|${origLang}|${sortBy}|${lang}`;
+  const filterKey = `${type}|${genreParam}|${year}|${minRating}|${origLang}|${sortBy}|${pageParam}|${lang}`;
   const loading = catalog.key !== filterKey;
   const items = catalog.key === filterKey ? catalog.items : [];
-  const page = catalog.key === filterKey ? catalog.page : 1;
+  const page = pageParam;
   const totalPages = catalog.key === filterKey ? catalog.totalPages : 1;
   const totalResults = catalog.key === filterKey ? catalog.totalResults : 0;
 
@@ -127,13 +129,15 @@ export default function BrowseClient() {
       if (next.minRating > 0) sp.set("minRating", String(next.minRating));
       if (next.origLang) sp.set("origLang", next.origLang);
       if (next.sortBy && next.sortBy !== "popularity.desc") sp.set("sortBy", next.sortBy);
+      if (next.section) sp.set("section", next.section);
+      if (next.page && next.page > 1) sp.set("page", String(next.page));
       const qs = sp.toString();
       router.replace(qs ? `/browse?${qs}` : "/browse", { scroll: false });
     },
     [router]
   );
 
-  // Fetch catalog when filters change
+  // Fetch catalog when filters or page change
   useEffect(() => {
     const controller = new AbortController();
 
@@ -144,7 +148,7 @@ export default function BrowseClient() {
       minRating: minRating > 0 ? String(minRating) : "",
       origLang,
       sortBy,
-      page: "1",
+      page: String(pageParam),
       lang,
     });
 
@@ -154,7 +158,6 @@ export default function BrowseClient() {
         setCatalog({
           key: filterKey,
           items: d?.results || [],
-          page: 1,
           totalPages: d?.total_pages || 1,
           totalResults: d?.total_results || 0,
         });
@@ -164,7 +167,6 @@ export default function BrowseClient() {
           setCatalog({
             key: filterKey,
             items: [],
-            page: 1,
             totalPages: 1,
             totalResults: 0,
           });
@@ -172,35 +174,21 @@ export default function BrowseClient() {
       });
 
     return () => controller.abort();
-  }, [filterKey, type, genreParam, year, minRating, origLang, sortBy, lang]);
+  }, [filterKey, type, genreParam, year, minRating, origLang, sortBy, pageParam, lang]);
 
-  const loadMore = async () => {
-    if (loadingMore || page >= totalPages) return;
-    const nextPage = page + 1;
-    setLoadingMore(true);
-    try {
-      const qs = new URLSearchParams({
-        type,
-        genre: genreParam,
-        year,
-        minRating: minRating > 0 ? String(minRating) : "",
-        origLang,
-        sortBy,
-        page: String(nextPage),
-        lang,
-      });
-      const res = await fetch(`/api/discover?${qs.toString()}`);
-      const d = await res.json();
-      setCatalog((prev) => {
-        if (prev.key !== filterKey) return prev;
-        const seen = new Set(prev.items.map((x) => `${x.media_type}-${x.id}`));
-        const extra = (d?.results || []).filter(
-          (x) => !seen.has(`${x.media_type}-${x.id}`)
-        );
-        return { ...prev, items: [...prev.items, ...extra], page: nextPage };
-      });
-    } finally {
-      setLoadingMore(false);
+  const handlePageChange = (nextPage) => {
+    pushUrl({
+      type,
+      genre: selectedGenres,
+      year,
+      minRating,
+      origLang,
+      sortBy,
+      section: sectionKey,
+      page: nextPage,
+    });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -222,6 +210,7 @@ export default function BrowseClient() {
       minRating: patch.minRating ?? minRating,
       origLang: patch.origLang ?? origLang,
       sortBy: patch.sortBy ?? sortBy,
+      page: patch.page ?? 1,
     };
     pushUrl(next);
   };
@@ -252,13 +241,31 @@ export default function BrowseClient() {
     (origLang ? 1 : 0) +
     (sortBy !== "popularity.desc" ? 1 : 0);
 
+  const pageHeading = useMemo(() => {
+    if (sectionKey && dict.sections?.[sectionKey]) {
+      return dict.sections[sectionKey];
+    }
+    if (selectedGenres.length > 0) {
+      const names = selectedGenres
+        .map((gid) => genresData.map?.[gid])
+        .filter(Boolean);
+      if (names.length > 0) return names.join(" · ");
+    }
+    if (origLang && dict.browse.languages?.[origLang]) {
+      return dict.browse.languages[origLang];
+    }
+    if (typeParam === "movie") return dict.browse.movies;
+    if (typeParam === "tv") return dict.browse.tv;
+    return dict.browse.title;
+  }, [sectionKey, selectedGenres, genresData.map, origLang, typeParam, dict]);
+
   return (
     <div className="max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-28 pb-20 space-y-8">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
-            {dict.browse.title}
+            {pageHeading}
           </h1>
           <p className="text-sm sm:text-base text-[#a49cb9] max-w-2xl">
             {dict.browse.subtitle}
@@ -547,21 +554,12 @@ export default function BrowseClient() {
             ))}
           </div>
 
-          {page < totalPages && (
-            <div className="flex justify-center pt-6">
-              <button
-                type="button"
-                onClick={loadMore}
-                disabled={loadingMore}
-                className="h-12 px-10 rounded-full bg-gradient-to-r from-[#e80054] to-[#7c3aed] hover:brightness-110 disabled:opacity-60 text-white text-sm sm:text-base font-bold shadow-[0_10px_32px_rgba(232,0,84,0.35)] transition-all hover:scale-[1.03] cursor-pointer inline-flex items-center gap-2"
-              >
-                {loadingMore && (
-                  <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                )}
-                <span>{loadingMore ? dict.browse.loadingMore : dict.browse.loadMore}</span>
-              </button>
-            </div>
-          )}
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            disabled={loading}
+          />
         </>
       )}
     </div>

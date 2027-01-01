@@ -29,14 +29,14 @@ export default function HomeShowcase({ data }) {
         title={dict.sections.trendingAll}
         items={rails.trendingAll}
         genreMap={genreMap}
-        viewAllHref="/browse?type=all&sortBy=popularity.desc"
+        viewAllHref="/browse?type=all&sortBy=popularity.desc&section=trendingAll"
       />
 
       <MediaRail
         title={dict.sections.inCinemas}
         items={rails.nowPlaying}
         genreMap={genreMap}
-        viewAllHref="/browse?type=movie&sortBy=primary_release_date.desc"
+        viewAllHref="/browse?type=movie&sortBy=primary_release_date.desc&section=inCinemas"
         showTypeBadge={false}
       />
 
@@ -44,7 +44,7 @@ export default function HomeShowcase({ data }) {
         title={dict.sections.popularSeries}
         items={rails.popularTv}
         genreMap={genreMap}
-        viewAllHref="/browse?type=tv&sortBy=popularity.desc"
+        viewAllHref="/browse?type=tv&sortBy=popularity.desc&section=popularSeries"
         showTypeBadge={false}
       />
 
@@ -53,7 +53,7 @@ export default function HomeShowcase({ data }) {
         title={dict.sections.arabicPicks}
         items={rails.arabicPicks}
         genreMap={genreMap}
-        viewAllHref="/browse?type=all&origLang=ar"
+        viewAllHref="/browse?type=all&origLang=ar&section=arabicPicks"
       />
 
       {/* OSN+ Editorial Spotlight Banner */}
@@ -63,7 +63,7 @@ export default function HomeShowcase({ data }) {
         title={dict.sections.topRatedMovies}
         items={rails.topRatedMovies}
         genreMap={genreMap}
-        viewAllHref="/browse?type=movie&sortBy=vote_average.desc"
+        viewAllHref="/browse?type=movie&sortBy=vote_average.desc&section=topRatedMovies"
         showTypeBadge={false}
       />
 
@@ -71,7 +71,7 @@ export default function HomeShowcase({ data }) {
         title={dict.sections.actionSciFi}
         items={rails.actionSciFi}
         genreMap={genreMap}
-        viewAllHref="/browse?type=movie&genre=28"
+        viewAllHref="/browse?type=movie&genre=28&section=actionSciFi"
         showTypeBadge={false}
       />
 
@@ -79,7 +79,7 @@ export default function HomeShowcase({ data }) {
         title={dict.sections.topRatedTv}
         items={rails.topRatedTv}
         genreMap={genreMap}
-        viewAllHref="/browse?type=tv&sortBy=vote_average.desc"
+        viewAllHref="/browse?type=tv&sortBy=vote_average.desc&section=topRatedTv"
         showTypeBadge={false}
       />
 
@@ -87,7 +87,7 @@ export default function HomeShowcase({ data }) {
         title={dict.sections.crimeThriller}
         items={rails.crimeThriller}
         genreMap={genreMap}
-        viewAllHref="/browse?type=movie&genre=80"
+        viewAllHref="/browse?type=movie&genre=80&section=crimeThriller"
         showTypeBadge={false}
       />
 
@@ -95,7 +95,7 @@ export default function HomeShowcase({ data }) {
         title={dict.sections.koreanDrama}
         items={rails.koreanHits}
         genreMap={genreMap}
-        viewAllHref="/browse?type=tv&origLang=ko"
+        viewAllHref="/browse?type=tv&origLang=ko&section=koreanDrama"
         showTypeBadge={false}
       />
 
@@ -103,7 +103,7 @@ export default function HomeShowcase({ data }) {
         title={dict.sections.animation}
         items={rails.animation}
         genreMap={genreMap}
-        viewAllHref="/browse?type=movie&genre=16"
+        viewAllHref="/browse?type=movie&genre=16&section=animation"
         showTypeBadge={false}
       />
 
@@ -111,7 +111,7 @@ export default function HomeShowcase({ data }) {
         title={dict.sections.upcoming}
         items={rails.upcoming}
         genreMap={genreMap}
-        viewAllHref="/browse?type=movie&sortBy=primary_release_date.desc"
+        viewAllHref="/browse?type=movie&sortBy=primary_release_date.desc&section=upcoming"
         showTypeBadge={false}
       />
 
@@ -119,7 +119,7 @@ export default function HomeShowcase({ data }) {
         title={dict.sections.documentary}
         items={rails.documentaries}
         genreMap={genreMap}
-        viewAllHref="/browse?type=movie&genre=99"
+        viewAllHref="/browse?type=movie&genre=99&section=documentary"
         showTypeBadge={false}
       />
     </div>
