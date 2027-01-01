@@ -70,18 +70,18 @@ export default function Top10Rail({ items = [] }) {
               <Link
                 key={`top-${mediaType}-${item.id}`}
                 href={`/title/${mediaType}/${item.id}`}
-                className="group/top relative flex items-end shrink-0 snap-start w-[215px] sm:w-[245px] pt-2"
+                className="group/top relative flex items-end shrink-0 snap-start w-[240px] sm:w-[255px] pt-2"
               >
                 {/* Giant Outlined Rank Number */}
                 <span
                   aria-hidden="true"
-                  className="top10-number text-[110px] sm:text-[132px] font-black select-none -me-7 sm:-me-8 z-0 leading-none"
+                  className="top10-number text-[118px] sm:text-[134px] font-black select-none -me-7 sm:-me-8 z-0 leading-none"
                 >
                   {rank}
                 </span>
 
                 {/* Poster */}
-                <div className="relative z-10 w-[140px] sm:w-[162px] aspect-[2/3] rounded-2xl overflow-hidden bg-[#140e26] border border-white/10 transition-all duration-300 ease-out group-hover/top:-translate-y-2 group-hover/top:border-[#ff2474]/70 group-hover/top:shadow-[0_18px_40px_rgba(232,0,84,0.32)]">
+                <div className="relative z-10 w-[162px] sm:w-[168px] aspect-[2/3] rounded-2xl overflow-hidden bg-[#140e26] border border-white/10 transition-all duration-300 ease-out group-hover/top:-translate-y-2 group-hover/top:border-[#ff2474]/70 group-hover/top:shadow-[0_18px_40px_rgba(232,0,84,0.32)]">
                   {item.poster_path && (
                     <Image
                       src={`${IMG_W500}${item.poster_path}`}

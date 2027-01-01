@@ -73,42 +73,44 @@ export default function MovieCard({
         </div>
 
         {/* Netflix x OSN+ Interactive Hover Overlay */}
-        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#090414]/98 via-[#090414]/65 to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3.5 gap-2.5 pointer-events-none">
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#090414]/98 via-[#090414]/65 to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-2.5 sm:p-3.5 gap-2 pointer-events-none">
           {/* Quick Actions */}
-          <div className="flex items-center gap-1.5 pointer-events-auto translate-y-2 group-hover/card:translate-y-0 transition-transform duration-300">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                openTrailer({
-                  title: item.title,
-                  id: item.id,
-                  media_type: mediaType,
-                });
-              }}
-              className="w-9 h-9 rounded-full bg-gradient-to-r from-[#e80054] to-[#ff2474] hover:brightness-110 text-white flex items-center justify-center shadow-[0_6px_18px_rgba(232,0,84,0.5)] transition-transform hover:scale-105 cursor-pointer shrink-0"
-              title={dict.card.trailer}
-              aria-label={dict.card.trailer}
-            >
-              <Play className="w-3.5 h-3.5 fill-white ms-0.5" />
-            </button>
+          <div className="flex items-center justify-between gap-1.5 pointer-events-auto translate-y-2 group-hover/card:translate-y-0 transition-transform duration-300">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openTrailer({
+                    title: item.title,
+                    id: item.id,
+                    media_type: mediaType,
+                  });
+                }}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-r from-[#e80054] to-[#ff2474] hover:brightness-110 text-white flex items-center justify-center shadow-[0_6px_18px_rgba(232,0,84,0.5)] transition-transform hover:scale-105 cursor-pointer shrink-0"
+                title={dict.card.trailer}
+                aria-label={dict.card.trailer}
+              >
+                <Play className="w-3.5 h-3.5 fill-white ms-0.5" />
+              </button>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                toggleWatchlist({ ...item, media_type: mediaType });
-              }}
-              className={`w-9 h-9 rounded-full border backdrop-blur-md flex items-center justify-center transition-all hover:scale-105 cursor-pointer shrink-0 ${
-                saved
-                  ? "bg-[#7c3aed]/40 border-[#a78bfa] text-white"
-                  : "bg-white/12 hover:bg-white/22 border-white/20 text-white"
-              }`}
-              title={saved ? dict.card.remove : dict.card.add}
-              aria-label={saved ? dict.card.remove : dict.card.add}
-            >
-              {saved ? <Check className="w-4 h-4 text-[#ff2474]" /> : <Plus className="w-4 h-4" />}
-            </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  toggleWatchlist({ ...item, media_type: mediaType });
+                }}
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full border backdrop-blur-md flex items-center justify-center transition-all hover:scale-105 cursor-pointer shrink-0 ${
+                  saved
+                    ? "bg-[#7c3aed]/40 border-[#a78bfa] text-white"
+                    : "bg-white/12 hover:bg-white/22 border-white/20 text-white"
+                }`}
+                title={saved ? dict.card.remove : dict.card.add}
+                aria-label={saved ? dict.card.remove : dict.card.add}
+              >
+                {saved ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff2474]" /> : <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
+              </button>
+            </div>
 
             <button
               type="button"
@@ -116,11 +118,11 @@ export default function MovieCard({
                 e.preventDefault();
                 setQuickView({ id: item.id, media_type: mediaType });
               }}
-              className="w-9 h-9 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 backdrop-blur-md text-white flex items-center justify-center transition-all hover:scale-105 cursor-pointer ms-auto shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 backdrop-blur-md text-white flex items-center justify-center transition-all hover:scale-105 cursor-pointer shrink-0"
               title={dict.card.quickView}
               aria-label={dict.card.quickView}
             >
-              <Info className="w-4 h-4" />
+              <Info className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
           </div>
 

@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { Code2, Film, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { useCutline } from "./CutlineProvider";
 
@@ -78,7 +77,6 @@ const COPY = {
     ],
     insta: "إنستجرام",
     whatsapp: "واتساب",
-    exploreCta: "ابدأ استكشاف الأعمال",
   },
   en: {
     title: "About Cutline",
@@ -104,7 +102,6 @@ const COPY = {
     ],
     insta: "Instagram",
     whatsapp: "WhatsApp",
-    exploreCta: "Start Exploring",
   },
 };
 
@@ -113,93 +110,87 @@ export default function AboutClient() {
   const c = lang === "en" ? COPY.en : COPY.ar;
 
   return (
-    <div className="max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-28 pb-20">
+    <div className="max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-24 pb-10 lg:min-h-[calc(100vh-90px)] flex flex-col justify-center">
       {/* التقسيمة الأساسية: تعريف الموقع على جنب، وكارت المبرمج بطول الصفحة جنبه */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8 lg:gap-10 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 lg:gap-8 items-stretch">
         {/* العمود الرئيسي: كل حاجة عن الموقع */}
-        <article className="flex flex-col gap-7">
-          <header className="space-y-4">
-            <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+        <article className="flex flex-col gap-5 justify-between">
+          <header className="space-y-2.5">
+            <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
               {c.title}
             </h1>
-            <p className="text-base sm:text-lg text-[#cfc7e2] leading-relaxed max-w-2xl">
-              {c.lead}
-            </p>
           </header>
 
           {/* قسم: الموقع بيعمل إيه */}
-          <section className="rounded-3xl bg-[#110c20] border border-white/[0.08] p-6 sm:p-8 space-y-3">
+          <section className="rounded-3xl bg-[#110c20] border border-white/[0.08] p-5 sm:p-6 space-y-2.5">
             <div className="flex items-center gap-2.5 text-white">
               <Film className="w-5 h-5 text-[#e80054] shrink-0" />
-              <h2 className="text-xl font-extrabold">{c.whatTitle}</h2>
+              <h2 className="text-lg font-extrabold">{c.whatTitle}</h2>
             </div>
-            <p className="text-sm sm:text-base text-[#bfb7d4] leading-relaxed">
+            <p className="text-sm text-[#bfb7d4] leading-relaxed">
               {c.whatBody}
             </p>
           </section>
 
           {/* قسم: إخلاء المسؤولية القانونية */}
-          <section className="rounded-3xl bg-[#110c20] border border-emerald-500/20 p-6 sm:p-8 space-y-3">
+          <section className="rounded-3xl bg-[#110c20] border border-emerald-500/20 p-5 sm:p-6 space-y-2.5">
             <div className="flex items-center gap-2.5 text-emerald-300">
               <ShieldCheck className="w-5 h-5 shrink-0" />
-              <h2 className="text-xl font-extrabold text-white">{c.legalTitle}</h2>
+              <h2 className="text-lg font-extrabold text-white">{c.legalTitle}</h2>
             </div>
-            <p className="text-sm sm:text-base text-[#bfb7d4] leading-relaxed">
+            <p className="text-sm text-[#bfb7d4] leading-relaxed">
               {c.legalBody}
             </p>
           </section>
-
-          <div className="pt-2 mt-auto">
-            <Link
-              href="/browse?type=movie"
-              className="h-12 px-7 rounded-full bg-[#e80054] hover:bg-[#ff1b6d] text-white text-sm font-bold inline-flex items-center gap-2 transition-colors"
-            >
-              <span>{c.exploreCta}</span>
-            </Link>
-          </div>
         </article>
 
-        {/* العمود الجانبي: كارت المبرمج بطول الصفحة وفيه التقنيات */}
-        <aside className="rounded-3xl bg-[#110c20] border border-white/[0.08] p-7 flex flex-col gap-6 h-full">
+        {/* العمود الجانبي: كارت المبرمج بطول الصفحة وكل العناصر تحت بعض */}
+        <aside className="rounded-3xl bg-[#110c20] border border-white/[0.08] p-6 flex flex-col gap-4 h-full">
           <div className="text-xs font-bold uppercase tracking-wider text-[#9c93b5]">
             {c.devLabel}
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="relative w-20 h-20 rounded-2xl overflow-hidden bg-[#19122e] border border-white/15 shrink-0">
+          <div className="flex flex-col items-center text-center gap-3.5 pt-1">
+            <div className="relative w-28 h-28 rounded-3xl overflow-hidden bg-[#0a0714] border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.5)] shrink-0">
               <Image
-                src="/david goggins.jpeg"
+                src="/me.jpg"
                 alt={c.devName}
                 fill
-                sizes="80px"
-                className="object-cover"
+                sizes="112px"
+                className="object-cover object-top"
               />
+              <span
+                aria-label="AI generated image"
+                className="absolute bottom-[4px] left-1/2 -translate-x-1/2 text-[6px] font-mono font-bold uppercase tracking-widest text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] leading-none pointer-events-none"
+              >
+                AI
+              </span>
             </div>
-            <div className="min-w-0">
-              <h3 className="text-xl font-extrabold text-white truncate">
+            <div className="space-y-1">
+              <h3 className="text-2xl font-extrabold text-white leading-tight">
                 {c.devName}
               </h3>
-              <p className="text-sm text-[#a49cb9]">{c.devRole}</p>
-              <p className="inline-flex items-center gap-1 text-xs text-[#8f86a8] mt-1">
+              <p className="text-sm font-medium text-[#b8b0cc]">{c.devRole}</p>
+              <p className="inline-flex items-center justify-center gap-1.5 text-xs text-[#9c93b5] pt-0.5">
                 <MapPin className="w-3.5 h-3.5 text-[#e80054]" />
                 <span>{c.devLocation}</span>
               </p>
             </div>
           </div>
 
-          <p className="text-sm text-[#cfc7e2] leading-relaxed border-t border-white/[0.07] pt-5">
+          <p className="text-sm text-[#cfc7e2] leading-relaxed border-t border-white/[0.07] pt-4">
             {c.devNote}
           </p>
 
           {/* لوجوهات التقنيات في شريط أفقي بيتحرك تلقائي */}
-          <div className="space-y-3 border-t border-white/[0.07] pt-5">
+          <div className="space-y-2.5 border-t border-white/[0.07] pt-4">
             <div className="flex items-center gap-2 text-white">
               <Code2 className="w-4 h-4 text-[#e80054] shrink-0" />
               <h4 className="text-sm font-extrabold">{c.techTitle}</h4>
             </div>
             <div
               dir="ltr"
-              className="cutline-marquee relative overflow-hidden py-1"
+              className="cutline-marquee relative overflow-hidden py-0.5"
               style={{
                 maskImage: "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
                 WebkitMaskImage: "linear-gradient(to right, transparent, black 12%, black 88%, transparent)",
@@ -209,8 +200,8 @@ export default function AboutClient() {
                 {[...TECH_LOGOS, ...TECH_LOGOS].map((tech, idx) => (
                   <div
                     key={`${tech.name}-${idx}`}
-                    title={tech.name}
-                    className="h-11 px-3.5 rounded-xl bg-white/[0.05] border border-white/[0.08] flex items-center gap-2 shrink-0"
+                    
+                    className="h-10 px-3 rounded-xl bg-white/[0.05] border border-white/[0.08] flex items-center gap-2 shrink-0"
                   >
                     {tech.icon}
                     <span className="text-xs font-bold text-[#e6e1f2] whitespace-nowrap">
@@ -222,12 +213,12 @@ export default function AboutClient() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-2.5 pt-2 mt-auto">
+          <div className="flex flex-col gap-2 pt-2 mt-auto">
             <a
               href="https://instagram.com/t2tae"
               target="_blank"
               rel="noopener noreferrer"
-              className="h-11 px-4 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-sm font-semibold text-white flex items-center justify-between transition-colors"
+              className="h-10 px-4 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-sm font-semibold text-white flex items-center justify-between transition-colors"
             >
               <span className="inline-flex items-center gap-2.5">
                 <svg className="w-4 h-4 text-[#e80054]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -246,7 +237,7 @@ export default function AboutClient() {
               href="https://wa.me/201202927710"
               target="_blank"
               rel="noopener noreferrer"
-              className="h-11 px-4 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-sm font-semibold text-white flex items-center justify-between transition-colors"
+              className="h-10 px-4 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-sm font-semibold text-white flex items-center justify-between transition-colors"
             >
               <span className="inline-flex items-center gap-2.5">
                 <MessageCircle className="w-4 h-4 text-emerald-400" />

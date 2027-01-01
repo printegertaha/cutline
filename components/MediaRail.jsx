@@ -82,12 +82,12 @@ export default function MediaRail({
       <div className="max-w-[1440px] mx-auto">
         <div
           ref={trackRef}
-          className="rail-fade flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory px-5 sm:px-8 lg:px-12 pb-3 pt-2"
+          className="rail-fade flex gap-3.5 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory px-5 sm:px-8 lg:px-12 scroll-px-5 sm:scroll-px-8 lg:scroll-px-12 pb-3 pt-2"
         >
           {items.map((item) => (
             <div
               key={`${item.media_type}-${item.id}`}
-              className="w-[152px] sm:w-[178px] md:w-[192px] lg:w-[202px] shrink-0 snap-start"
+              className="w-[68vw] max-w-[275px] sm:w-[185px] md:w-[196px] lg:w-[206px] shrink-0 snap-start"
             >
               <MovieCard item={item} genreMap={genreMap} showTypeBadge={showTypeBadge} />
             </div>

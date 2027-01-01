@@ -43,7 +43,7 @@ export default function Navbar() {
             : "bg-gradient-to-b from-[#07050e]/92 via-[#07050e]/55 to-transparent border-b border-transparent"
         }`}
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-[70px] flex items-center justify-between gap-4">
+        <div className="max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12 h-[66px] sm:h-[70px] flex items-center justify-between gap-2 sm:gap-4">
           {/* اللوجو واللينكات الأساسية */}
           <div className="flex items-center gap-6 lg:gap-9 min-w-0">
             <Link
@@ -83,12 +83,12 @@ export default function Navbar() {
           </div>
 
           {/* أزرار البحث واللغة والموبايل */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* زرار البحث السريع (Ctrl+K أو Cmd+K) */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="h-10 px-3 sm:px-4 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.1] hover:border-[#ff2474]/50 text-[#d8d2e8] hover:text-white flex items-center gap-2.5 transition-all cursor-pointer group"
+              className="h-9 w-9 sm:w-auto sm:h-10 sm:px-4 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.1] hover:border-[#ff2474]/50 text-[#d8d2e8] hover:text-white flex items-center justify-center sm:gap-2.5 transition-all cursor-pointer group"
               aria-label={dict.nav.search}
             >
               <Search className="w-4 h-4 text-[#ff2474] transition-transform group-hover:scale-110" />
@@ -103,7 +103,7 @@ export default function Navbar() {
             {/* Watchlist Quick Icon (Mobile) */}
             <Link
               href="/watchlist"
-              className="relative md:hidden h-10 w-10 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.1] flex items-center justify-center text-white transition-colors"
+              className="relative md:hidden h-9 w-9 rounded-full bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.1] flex items-center justify-center text-white transition-colors"
               aria-label={dict.nav.watchlist}
             >
               <Bookmark className="w-4 h-4" />
@@ -119,7 +119,7 @@ export default function Navbar() {
               type="button"
               onClick={toggleLang}
               disabled={langSwitching}
-              className="h-10 px-3 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.1] hover:border-white/25 text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+              className="h-9 px-2.5 sm:h-10 sm:px-3 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.1] hover:border-white/25 text-xs sm:text-sm font-bold text-white flex items-center gap-1 sm:gap-1.5 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
               title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
             >
               {langSwitching ? (
@@ -134,7 +134,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="md:hidden h-10 w-10 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.1] flex items-center justify-center text-white transition-colors cursor-pointer"
+              className="md:hidden h-9 w-9 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.1] flex items-center justify-center text-white transition-colors cursor-pointer"
               aria-label="Toggle menu"
               aria-expanded={mobileOpen}
             >

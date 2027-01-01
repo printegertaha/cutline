@@ -100,7 +100,8 @@ body {
 }
 
 @supports (animation-timeline: scroll()) {
-  .rail-fade {
+  @media (min-width: 640px) {
+    .rail-fade {
     --fade-size: 2.5rem;
     --fade-dir: right;
     --fade-start-pos: 0;
@@ -123,6 +124,7 @@ body {
     --fade-dir: left;
     --fade-start-pos: 100%;
     --fade-end-pos: 0;
+  }
   }
 }
 
@@ -451,6 +453,7 @@ input[type="range"].cutline-range::-moz-range-thumb:hover {
     animation: cutline-marquee 18s linear infinite;
   }
   .cutline-marquee:hover .cutline-marquee-track {
+   
     animation-play-state: paused;
   }
 }
