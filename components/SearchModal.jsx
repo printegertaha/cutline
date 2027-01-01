@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Film, Search, Star, TrendingUp, Tv, User, X } from "lucide-react";
 import { useCutline } from "./CutlineProvider";
@@ -12,9 +12,21 @@ const IMG_W185 = "https://image.tmdb.org/t/p/w185";
 
 export default function SearchModal() {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = `${pathname}?${searchParams.toString()}`;
+  const prevUrlRef = useRef(currentUrl);
   const { searchOpen, setSearchOpen, dict, lang, isRtl } = useCutline();
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
+
+  // لو الرابط اتغير (مثلاً دست على نتيجة أو رجعت لورا) نقفل بوباب البحث فوراً
+  useEffect(() => {
+    if (prevUrlRef.current !== currentUrl) {
+      prevUrlRef.current = currentUrl;
+      setSearchOpen(false);
+    }
+  }, [currentUrl, setSearchOpen]);
 
   const [query, setQuery] = useState("");
   const [searchState, setSearchState] = useState({ key: "", results: [] });
@@ -25,7 +37,7 @@ export default function SearchModal() {
   const loading = Boolean(activeKey && searchState.key !== activeKey);
   const results = activeKey && searchState.key === activeKey ? searchState.results : [];
 
-  // Open / close native <dialog>
+  // فتح وقفل نافذة البحث باستخدام عنصر dialog الأصلي في HTML
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -40,7 +52,7 @@ export default function SearchModal() {
     }
   }, [searchOpen]);
 
-  // Light dismiss fallback & native cancel routing
+  // عشان تقفل لما تدوس بره النافذة أو زرار Escape على كل المتصفحات
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -62,7 +74,7 @@ export default function SearchModal() {
     };
   }, [setSearchOpen]);
 
-  // Fetch trending picks when modal opens
+  // بنجيب التريندات لما نفتح البحث عشان الشاشة متبقاش فاضية قبل ما تكتب
   useEffect(() => {
     if (!searchOpen) return;
     let active = true;
@@ -77,7 +89,7 @@ export default function SearchModal() {
     };
   }, [searchOpen, lang]);
 
-  // Debounced live search
+  // البحث المباشر مع تأخير بسيط (debounce) عشان منبعتش طلب على كل حرف
   useEffect(() => {
     if (!activeKey) return;
 

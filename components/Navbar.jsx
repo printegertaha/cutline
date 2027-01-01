@@ -10,7 +10,7 @@ import { useCutline } from "./CutlineProvider";
 export default function Navbar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { dict, lang, toggleLang, setSearchOpen, watchlist, hydrated } = useCutline();
+  const { dict, lang, langSwitching, toggleLang, setSearchOpen, watchlist, hydrated } = useCutline();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -21,17 +21,17 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // بنحدد أنهي لينك في الناف بار يتعمل عليه فوكاس على حسب الصفحة ونوع المحتوى في الرابط
   const currentType = pathname === "/browse" ? searchParams.get("type") : null;
   const isMoviesActive = pathname === "/browse" && currentType === "movie";
   const isTvActive = pathname === "/browse" && currentType === "tv";
-  const isBrowseActive = pathname === "/browse" && !isMoviesActive && !isTvActive;
 
   const navLinks = [
     { href: "/", label: dict.nav.home, match: () => pathname === "/" },
-    { href: "/browse", label: dict.nav.browse, match: () => isBrowseActive },
     { href: "/browse?type=movie", label: dict.nav.movies, match: () => isMoviesActive },
     { href: "/browse?type=tv", label: dict.nav.tv, match: () => isTvActive },
     { href: "/watchlist", label: dict.nav.watchlist, match: () => pathname === "/watchlist", badge: hydrated ? watchlist.length : 0 },
+    { href: "/about", label: dict.nav.about, match: () => pathname === "/about" },
   ];
 
   return (
@@ -44,7 +44,7 @@ export default function Navbar() {
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-[70px] flex items-center justify-between gap-4">
-          {/* Logo + Primary Links */}
+          {/* اللوجو واللينكات الأساسية */}
           <div className="flex items-center gap-6 lg:gap-9 min-w-0">
             <Link
               href="/"
@@ -82,9 +82,9 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* Right Controls */}
+          {/* أزرار البحث واللغة والموبايل */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Search Trigger (Cmd/Ctrl+K) */}
+            {/* زرار البحث السريع (Ctrl+K أو Cmd+K) */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -114,14 +114,19 @@ export default function Navbar() {
               )}
             </Link>
 
-            {/* Language Toggle AR / EN */}
+            {/* تبديل اللغة عربي / إنجليزي */}
             <button
               type="button"
               onClick={toggleLang}
-              className="h-10 px-3 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.1] hover:border-white/25 text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 transition-all cursor-pointer"
+              disabled={langSwitching}
+              className="h-10 px-3 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.1] hover:border-white/25 text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
               title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
             >
-              <Globe className="w-4 h-4 text-[#a78bfa]" />
+              {langSwitching ? (
+                <span className="w-3.5 h-3.5 rounded-full border-2 border-[#a78bfa] border-t-transparent animate-spin" />
+              ) : (
+                <Globe className="w-4 h-4 text-[#a78bfa]" />
+              )}
               <span>{lang === "ar" ? "EN" : "عربي"}</span>
             </button>
 

@@ -31,7 +31,7 @@ export default function BrowseClient() {
   const searchParams = useSearchParams();
   const { dict, lang } = useCutline();
 
-  // URL query string is the single source of truth for filters
+  // الـ URL هو المصدر الوحيد للفلاتر والصفحة الحالية عشان لو عملت Refresh أو شاركت اللينك يفضل نفس الفلتر شغال
   const typeParam = searchParams.get("type");
   const type = typeParam || "movie";
   const sectionKey = searchParams.get("section") || "";
@@ -60,8 +60,8 @@ export default function BrowseClient() {
   const filterButtonRef = useRef(null);
   const isHoveringPanelRef = useRef(false);
 
-  // Auto-close filter panel when clicking outside or scrolling down into results
-  // Never close while hovering or actively selecting inside the panel.
+  // بنقفل بانل الفلاتر لو المستخدم داس برّاها أو نزل سكرول على النتائج،
+  // بس لو الماوس واقف جواها أو بيختار فلتر بالفعل مش بتقفل أبداً
   useEffect(() => {
     if (!filtersOpen) return;
     const openScrollY = window.scrollY;
@@ -105,7 +105,7 @@ export default function BrowseClient() {
   const totalPages = catalog.key === filterKey ? catalog.totalPages : 1;
   const totalResults = catalog.key === filterKey ? catalog.totalResults : 0;
 
-  // Fetch genres
+  // بنجيب قايمة التصنيفات (Genres) من الـ API على حسب اللغة الحالية
   useEffect(() => {
     let active = true;
     fetch(`/api/genres?lang=${lang}`)
@@ -119,7 +119,7 @@ export default function BrowseClient() {
     };
   }, [lang]);
 
-  // Keep URL in sync cleanly
+  // بنحدّث رابط الصفحة (query params) من غير ما نعمل reload أو نطلع لفوق
   const pushUrl = useCallback(
     (next) => {
       const sp = new URLSearchParams();
@@ -137,7 +137,7 @@ export default function BrowseClient() {
     [router]
   );
 
-  // Fetch catalog when filters or page change
+  // كل ما الفلتر أو رقم الصفحة يتغير بنجيب الداتا الجديدة من السيرفر
   useEffect(() => {
     const controller = new AbortController();
 

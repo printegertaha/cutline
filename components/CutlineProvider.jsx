@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useTransition,
 } from "react";
 import { useRouter } from "next/navigation";
 import { getDict, normalizeLang } from "@/lib/i18n";
@@ -30,6 +31,7 @@ function safeReadStorage(key, fallback) {
 export function CutlineProvider({ children }) {
   const router = useRouter();
   const [lang, setLangState] = useState("ar");
+  const [isPending, startTransition] = useTransition();
   const [watchlist, setWatchlist] = useState([]);
   const [recent, setRecent] = useState([]);
   const [hydrated, setHydrated] = useState(false);
@@ -50,7 +52,7 @@ export function CutlineProvider({ children }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  // Hydrate client state after mount
+  // بنجيب قايمتي ولسة متصفحها مؤخراً واللغة من الكوكيز والـ localStorage بعد ما الصفحة تحمل
   useEffect(() => {
     const t = setTimeout(() => {
       const cookieMatch = document.cookie.match(/(?:^|; )cutline_lang=([^;]*)/);
@@ -68,7 +70,7 @@ export function CutlineProvider({ children }) {
     return () => clearTimeout(t);
   }, []);
 
-  // Global Cmd/Ctrl+K shortcut for instant search
+  // اختصار Ctrl+K أو Cmd+K لفتح البحث من أي مكان في الموقع
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -80,17 +82,25 @@ export function CutlineProvider({ children }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // بنزامن اتجاه الصفحة ولغتها مع الـ state عشان مفيش حاجة تتغير قبل التانية
+  useEffect(() => {
+    if (!hydrated) return;
+    document.documentElement.lang = lang === "en" ? "en" : "ar";
+    document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+  }, [lang, hydrated]);
+
   const setLang = useCallback(
     (next) => {
       const normalized = normalizeLang(next);
-      setLangState(normalized);
       try {
         localStorage.setItem(LANG_KEY, normalized);
         document.cookie = `cutline_lang=${normalized}; path=/; max-age=31536000; SameSite=Lax`;
       } catch {}
-      document.documentElement.lang = normalized === "en" ? "en" : "ar";
-      document.documentElement.dir = normalized === "en" ? "ltr" : "rtl";
-      router.refresh();
+      // بنحط تغيير اللغة مع router.refresh جوه transition عشان الاتجاه والنصوص وداتا السيرفر يتبدلوا مع بعض في لحظة واحدة
+      startTransition(() => {
+        setLangState(normalized);
+        router.refresh();
+      });
     },
     [router]
   );
@@ -219,6 +229,7 @@ export function CutlineProvider({ children }) {
       dict,
       isRtl: lang !== "en",
       hydrated,
+      langSwitching: isPending,
       setLang,
       toggleLang,
       watchlist,
@@ -241,6 +252,7 @@ export function CutlineProvider({ children }) {
       lang,
       dict,
       hydrated,
+      isPending,
       setLang,
       toggleLang,
       watchlist,

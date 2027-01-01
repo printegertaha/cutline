@@ -65,7 +65,9 @@ export default function RootLayout({ children }) {
           </Suspense>
           <main className="flex-1 flex flex-col">{children}</main>
           <Footer />
-          <SearchModal />
+          <Suspense fallback={null}>
+            <SearchModal />
+          </Suspense>
           <QuickViewModal />
           <TrailerModal />
         </CutlineProvider>

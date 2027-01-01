@@ -9,17 +9,16 @@ export default function Footer() {
 
   const links = [
     { href: "/", label: dict.footer.links.home },
-    { href: "/browse", label: dict.footer.links.browse },
     { href: "/browse?type=movie", label: dict.footer.links.movies },
     { href: "/browse?type=tv", label: dict.footer.links.tv },
-    { href: "/browse?sortBy=primary_release_date.desc", label: dict.footer.links.trending },
     { href: "/watchlist", label: dict.footer.links.watchlist },
     { href: "/search", label: dict.footer.links.search },
+    { href: "/about", label: dict.footer.links.about },
   ];
 
   return (
     <footer className="relative mt-20 border-t border-white/[0.07] bg-gradient-to-b from-[#0b0618]/90 to-[#06030b]">
-      {/* Subtle top glow line */}
+      {/* خط فاصل خفيف فوق الفوتر */}
       <div
         className="absolute top-0 inset-x-0 h-[1px] pointer-events-none opacity-60"
         style={{
@@ -31,7 +30,7 @@ export default function Footer() {
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-12 flex flex-col items-center text-center gap-6">
         <CutlineLogo />
 
-        {/* Clean pipe-separated editorial link bar inspired by reference */}
+        {/* روابط الفوتر بشكل مرتب */}
         <nav
           aria-label="Footer navigation"
           className="flex flex-wrap items-center justify-center gap-y-2.5 text-sm font-semibold text-[#e6e1f2]"
